@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#18231f">
+  <meta name="description" content="Aevora — a personal AI workspace for thinking, research and creation.">
+  <title>Aevora</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/aevora-192.png">
+  <link rel="apple-touch-icon" href="icons/aevora-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">A</div>
+        <div><div class="brand-name">Aevora</div><div class="brand-subtitle">Personal AI workspace</div></div>
+      </div>
+      <button class="icon-button" id="installButton" hidden aria-label="Install Aevora">↓</button>
+    </header>
+
+    <main>
+      <section class="welcome">
+        <div class="eyebrow">FOUNDATION · VERSION 0.1</div>
+        <h1>Think. Explore.<br><span>Build what matters.</span></h1>
+        <p>Aevora's mobile workspace is taking shape. This first version establishes the interface and installable app foundation.</p>
+      </section>
+
+      <section class="status-card" aria-label="Aevora operating status">
+        <div class="status-line"><span class="status-dot"></span><span id="statusText">Available</span><span class="status-note">Prototype</span></div>
+        <div class="status-description" id="statusDescription">Ready for the next development step.</div>
+      </section>
+
+      <section class="section">
+        <div class="section-heading"><h2>Workspace</h2><span>YOUR PROJECTS</span></div>
+        <div class="workspace-grid">
+          <button class="workspace-card" data-panel="Research">
+            <span class="tile-icon">⌕</span><strong>Research</strong><small>Investigations and discoveries</small>
+          </button>
+          <button class="workspace-card" data-panel="Memory">
+            <span class="tile-icon">▤</span><strong>Memory</strong><small>Knowledge and decisions</small>
+          </button>
+          <button class="workspace-card" data-panel="Projects">
+            <span class="tile-icon">◇</span><strong>Projects</strong><small>Plans and ongoing work</small>
+          </button>
+          <button class="workspace-card" data-panel="Settings">
+            <span class="tile-icon">⚙</span><strong>Settings</strong><small>Identity and preferences</small>
+          </button>
+        </div>
+      </section>
+
+      <section class="section chat-section">
+        <div class="section-heading"><h2>Conversation</h2><span>LOCAL DEMO</span></div>
+        <div class="chat-window" id="chatWindow" aria-live="polite">
+          <div class="message assistant"><div class="message-label">AEVORA</div><p>Welcome. My workspace is being built step by step. My AI connection has not been added yet.</p></div>
+        </div>
+        <form id="chatForm" class="composer">
+          <label class="sr-only" for="messageInput">Message Aevora</label>
+          <textarea id="messageInput" rows="1" placeholder="Write a message…" maxlength="2000"></textarea>
+          <button type="submit" aria-label="Send message">↑</button>
+        </form>
+        <p class="demo-note">Prototype only: messages are kept in this browser on this device. No message is sent to an AI service yet.</p>
+      </section>
+    </main>
+
+    <nav class="bottom-nav" aria-label="Main navigation">
+      <button class="nav-item active" data-panel="Home"><span>⌂</span>Home</button>
+      <button class="nav-item" data-panel="Research"><span>⌕</span>Research</button>
+      <button class="nav-item" data-panel="Memory"><span>▤</span>Memory</button>
+      <button class="nav-item" data-panel="Settings"><span>⚙</span>Settings</button>
+    </nav>
+  </div>
+
+  <dialog id="panelDialog">
+    <div class="dialog-top"><strong id="panelTitle">Workspace</strong><button id="closeDialog" class="close-button" aria-label="Close">×</button></div>
+    <p id="panelBody"></p>
+    <p class="dialog-foot">This area is reserved for the next development phase.</p>
+  </dialog>
+  <script src="app.js"></script>
+</body>
+</html>
