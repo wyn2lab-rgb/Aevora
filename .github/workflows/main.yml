@@ -1,0 +1,38 @@
+
+name: Build Aevora
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - main
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Download Aevora source
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: |
+          if [ -f package.json ]; then
+            npm install
+          else
+            echo "No package.json found yet."
+          fi
+
+      - name: Build application
+        run: |
+          if [ -f package.json ]; then
+            npm run build --if-present
+          else
+            echo "Aevora source files are not configured yet."
+          fi
+          
