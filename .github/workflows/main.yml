@@ -36,3 +36,5 @@ jobs:
             echo "Aevora source files are not configured yet."
           fi
           
+- name: ChatGPT Integration
+  uses: kxxt/chatgpt-action@v0.3
