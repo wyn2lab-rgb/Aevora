@@ -18,13 +18,33 @@ function addMessage(text, who) {
   chatWindow.scrollTop = chatWindow.scrollHeight;
 }
 
-chatForm.addEventListener('submit', (event) => {
+const memoryKey = 'aevora-history-v02';
+let history = [];
+try { const saved = JSON.parse(localStorage.getItem(memoryKey) || '[]'); if (Array.isArray(saved)) history = saved.filter(m => ['user','assistant'].includes(m.role) && typeof m.content === 'string').slice(-100); } catch {}
+for (const m of history) addMessage(m.content, m.role);
+function remember(role, content) {
+  history.push({role, content}); history = history.slice(-100);
+  try { localStorage.setItem(memoryKey, JSON.stringify(history)); } catch { document.getElementById('statusDescription').textContent = 'Local storage unavailable; history may be lost.'; }
+}
+let endpoint = '', token = '', busy = false;
+chatForm.addEventListener('submit', async (event) => {
   event.preventDefault();
   const text = messageInput.value.trim();
-  if (!text) return;
+  if (!text || busy) return;
   addMessage(text, 'user');
   messageInput.value = '';
-  addMessage('I have received your message in this local prototype. The AI service connection is a later development step.', 'assistant');
+  remember('user', text);
+  if (!endpoint || !token) { addMessage('AI is not connected. Your message was saved locally. Configure the connection in Settings.', 'assistant'); return; }
+  busy = true;
+  document.getElementById('statusText').textContent = 'Thinking';
+  try {
+    const res = await fetch(endpoint, {method:'POST', headers:{'Content-Type':'application/json', Authorization:'Bearer '+token}, body:JSON.stringify({messages:history.slice(-20)}), signal:AbortSignal.timeout(45000)});
+    if (!res.ok) throw new Error('Connection failed');
+    const data = await res.json();
+    if (typeof data.reply !== 'string' || !data.reply.trim()) throw new Error('Invalid reply');
+    addMessage(data.reply,'assistant'); remember('assistant',data.reply);
+  } catch { addMessage('AI connection failed. Check Settings and try again.', 'assistant'); }
+  finally { busy = false; document.getElementById('statusText').textContent = 'Ready'; }
 });
 
 const panelDescriptions = {
@@ -39,6 +59,23 @@ function openPanel(name) {
   if (name === 'Home') return;
   panelTitle.textContent = name;
   panelBody.textContent = panelDescriptions[name] || 'This workspace is planned for a future development step.';
+  if (name === 'Settings') {
+    const connect = document.createElement('button'); connect.textContent = 'Configure AI connection';
+    connect.onclick = () => {
+      const url = prompt('HTTPS backend URL', endpoint);
+      if (!url) return;
+      try { const u = new URL(url); if (u.protocol !== 'https:' || u.username || u.password) throw Error(); endpoint = u.href; } catch { alert('Enter a valid HTTPS URL'); return; }
+      token = prompt('Private backend access token (not your AI provider key)') || '';
+      document.getElementById('statusText').textContent = token ? 'Configured (untested)' : 'Offline';
+      dialog.close();
+    };
+    panelBody.append(document.createElement('br'),connect);
+  }
+  if (name === 'Memory') {
+    const clear = document.createElement('button'); clear.textContent = 'Clear local conversation';
+    clear.onclick = () => { if (busy) return; if (confirm('Clear saved conversation on this device?')) { localStorage.removeItem(memoryKey); history=[]; chatWindow.replaceChildren(); dialog.close(); } };
+    panelBody.append(document.createElement('br'),clear);
+  }
   dialog.showModal();
 }
 document.querySelectorAll('[data-panel]').forEach(button => {
